@@ -1,4 +1,5 @@
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -9,16 +10,17 @@ PROBLEM_FILE = Path("PROBLEM.txt")
 SKILLS_DIR = Path(".agents/skills")
 
 
-def find_skill(keyword: str) -> str:
-    """Finds the exact installed BMAD skill name in .agents/skills/ (e.g., $bmad-analyst)."""
+def find_skill(role: str) -> str:
+    """Matches exact role token in .agents/skills/ (e.g., 'pm' -> '$bmad-pm')."""
     if SKILLS_DIR.exists():
+        pattern = re.compile(rf"(^|[-_]){re.escape(role)}($|[-_])", re.IGNORECASE)
         matches = sorted(
             p.name for p in SKILLS_DIR.iterdir()
-            if p.is_dir() and keyword in p.name.lower()
+            if p.is_dir() and pattern.search(p.name)
         )
         if matches:
             return f"${matches[0]}"
-    return f"the BMAD {keyword} skill in .agents/skills/"
+    return f"$bmad-{role}"
 
 
 def build_stages():
@@ -32,49 +34,50 @@ def build_stages():
     return [
         (
             "01_analyst_research",
-            f"Use {analyst}. Read `PROBLEM.txt`. Use web search to research the problem domain, "
-            "existing competitors, public APIs/datasets, and the #1 technical bottleneck. "
-            "Write a structured BMAD Project Brief to `docs/01_project_brief.md` and update `STATUS.md`."
+            f"Use {analyst} (non-interactive mode: do not show menus). Read `PROBLEM.txt`. "
+            "Research the problem domain, existing competitors, real public APIs/datasets, and the #1 technical bottleneck. "
+            "Write a crisp, high-signal Project Brief to `docs/01_project_brief.md` and update `STATUS.md`."
         ),
         (
             "02_pm_solutions",
-            f"Use {pm}. Read `PROBLEM.txt` and `docs/01_project_brief.md`. Propose 3 distinct product approaches "
-            "(1. Safe High-Polish Winner, 2. AI/Deep-Tech Edge, 3. 10x UX Wildcard) with user flows and tech stacks. "
-            "Write the draft PRD to `docs/02_prd_options.md` and update `STATUS.md`."
+            f"Use {pm} (non-interactive mode). Read `PROBLEM.txt` and `docs/01_project_brief.md`. "
+            "Design 3 distinct product directions (1. High-Polish Core Winner, 2. Deep-Tech/AI Edge, 3. 10x UX Wildcard) "
+            "with concrete user flows and demo moments. Save the draft PRD to `docs/02_prd_options.md` and update `STATUS.md`."
         ),
         (
             "03_architect_critique",
-            f"Use {architect}. Read `docs/02_prd_options.md`. Act as a ruthless hackathon judge and principal engineer: "
-            "red-team all 3 options for 3 AM failure modes, flaky Wi-Fi/API risks, and 'thin wrapper' clichés. "
-            "Select ONE winning architecture, lock a strict 3-feature P0 MVP scope, and write the full system design, "
-            "DB schema, and API contracts to `docs/03_architecture_and_critique.md`. Update `STATUS.md`."
+            f"Use {architect} (non-interactive mode). Read `docs/02_prd_options.md`. Act as a ruthless hackathon judge "
+            "and staff engineer: red-team all 3 options for 3 AM failure modes, flaky Wi-Fi/API fragility, and 'wrapper' slop. "
+            "Pick ONE winning architecture, lock a strict 3-feature P0 MVP scope, and write exact DB schema + REST API contracts "
+            "to `docs/03_architecture_and_critique.md`. Update `STATUS.md`."
         ),
         (
             "04_sm_roadmap",
-            f"Use {sm}. Read `docs/03_architecture_and_critique.md`. Create an hour-by-hour execution roadmap and "
-            "4 numbered implementation stories (Story 1: Backend & Seed DB, Story 2: Core Logic/AI Engine, "
-            "Story 3: Frontend UI & Wiring, Story 4: Demo Hardening) with strict acceptance criteria in "
+            f"Use {sm} (non-interactive mode). Read `docs/03_architecture_and_critique.md`. Create an hour-by-hour build "
+            "roadmap and 4 numbered implementation stories (Story 1: Backend & Seed DB, Story 2: Core Engine/Scoring/AI Logic, "
+            "Story 3: Frontend UI & Live Wiring, Story 4: Demo Hardening) with testable acceptance criteria in "
             "`docs/04_roadmap_and_stories.md`. Update `STATUS.md`."
         ),
         (
             "05_dev_backend",
-            f"Use {dev}. Read `docs/03_architecture_and_critique.md` and `docs/04_roadmap_and_stories.md`. "
-            "Inside `./app`, initialize the project and fully implement Stories 1 & 2 (backend server, DB schema, "
-            "auto-seeded realistic demo data, and all API routes). Install dependencies and run a smoke test confirming "
-            "the backend boots and returns valid JSON. Update `STATUS.md`."
+            f"Use {dev} (non-interactive mode). Read `docs/03_architecture_and_critique.md` and `docs/04_roadmap_and_stories.md`. "
+            "Inside `./app/backend`, build the complete FastAPI + SQLite backend implementing Stories 1 & 2, including auto-seeded "
+            "realistic demo data on startup. Create a virtual environment, install dependencies, start the server briefly, "
+            "and run `curl` checks proving every endpoint returns real HTTP 200 JSON. Update `STATUS.md`."
         ),
         (
             "06_dev_frontend",
-            f"Use {dev}. Read `docs/04_roadmap_and_stories.md` and inspect `./app`. "
-            "Implement Story 3 inside `./app`: build the complete, demo-ready frontend UI, connect every screen "
-            "to the live backend endpoints, and verify the production build compiles cleanly. Update `STATUS.md`."
+            f"Use {dev} (non-interactive mode). Read `docs/04_roadmap_and_stories.md` and inspect `./app/backend`. "
+            "Inside `./app/frontend`, scaffold React + Vite + Tailwind and implement Story 3: a clean, high-craft UI "
+            "(no AI gradient slop) wired to every real backend endpoint. Run `npm run build` and verify zero errors. "
+            "Update `STATUS.md`."
         ),
         (
             "07_qa_and_pitch",
-            f"Use {qa}. Verify `./app` against every acceptance criterion in `docs/04_roadmap_and_stories.md` (Story 4). "
-            "Fix any runtime or build bugs, create 1-command startup scripts (`./app/start.sh` and `./app/start.bat`) "
-            "plus `./app/README.md`, and write a 60-second Demo Day pitch + offline backup demo guide in "
-            "`docs/07_demo_pitch.md`. Update `STATUS.md`."
+            f"Use {qa} (non-interactive mode). Read `docs/04_roadmap_and_stories.md` and run an end-to-end verification "
+            "of `./app` (boot backend + frontend, test every user flow, fix any runtime/CORS/build bugs). "
+            "Create 1-command startup scripts (`./app/start.sh` and `./app/start.bat`) + `./app/README.md`, and write "
+            "a 60-second Demo Day pitch + offline fallback plan in `docs/07_demo_pitch.md`. Update `STATUS.md`."
         ),
     ]
 
@@ -104,11 +107,13 @@ def main():
 
         print(f"\n==================== RUNNING {stage_id} ====================")
         print(f"Prompt: {prompt}\n")
-        res = subprocess.run([codex_bin, "exec", "--full-auto", "--search", prompt])
+
+        # --search goes BEFORE `exec` in Codex CLI; --full-auto enables unattended workspace edits
+        res = subprocess.run([codex_bin, "--search", "exec", "--full-auto", prompt])
 
         if res.returncode != 0:
-            print(f"\n[PAUSED at {stage_id}] Likely hit ChatGPT Go quota or CLI error.")
-            print("Switch Go IDs and resume:")
+            print(f"\n[PAUSED at {stage_id}] Likely hit ChatGPT Go usage cap or CLI error.")
+            print("Switch Go IDs and resume cleanly:")
             print("  1. codex logout && codex login")
             print("  2. python run_hackathon.py")
             sys.exit(res.returncode)
@@ -118,7 +123,7 @@ def main():
         subprocess.run(["git", "add", "."], check=False)
         subprocess.run(["git", "commit", "-m", f"Complete {stage_id}"], check=False)
 
-    print("\nAUTOPILOT COMPLETE! Product is in ./app and roadmap/pitch are in ./docs/")
+    print("\nAUTOPILOT COMPLETE! Run `./app/start.sh` (or `start.bat`) and review `./docs/07_demo_pitch.md`.")
 
 
 if __name__ == "__main__":
