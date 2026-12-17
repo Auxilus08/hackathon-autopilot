@@ -1,8 +1,14 @@
 # AGENTS.md
 
-## Hackathon Autopilot Rules
-- Always invoke the `$bmad-*` skill specified in the prompt and follow its `SKILL.md` workflow.
-- Planning docs belong in `./docs/`. All runnable code, dependencies, and startup scripts belong in `./app/`.
-- Default fast stack (unless `PROBLEM.txt` mandates otherwise): Python (`FastAPI` + `SQLite` with auto-seeded demo data) + `React + Vite + Tailwind`.
-- Zero silent mocks: execute real local API calls; badge any pre-seeded DB records `[Sample Data]` in the UI.
-- At the end of every stage, append a 4-line summary (`Stage`, `Files Created`, `Key Decisions`, `Next Step`) to `STATUS.md`.
+## Non-Interactive BMAD Execution
+- We are running in automated `codex exec` mode. When invoking any `$bmad-*` skill, **never stop to print interactive menus or ask user questions**—immediately execute the requested deliverable autonomously.
+- Planning docs belong in `./docs/`. All runnable application code belongs in `./app/`.
+
+## Anti-AI-Slop Engineering Standards
+1. **No Fake Logic:** Never use `setTimeout` fake loading, hardcoded fake JSON responses, or `TODO` stubs. Every button in the UI must hit a real backend endpoint backed by SQLite or real computation.
+2. **Seeded Reality:** Auto-seed SQLite on first boot with 8–12 realistic, domain-accurate records (marked `[Sample Data]` in the UI) so the dashboard looks alive immediately on launch.
+3. **Clean, Non-Slop UI:** Use a sharp, high-contrast light or dark editorial/SaaS layout (clean spacing, real data tables/charts, clear status badges, zero generic purple/neon gradients, zero walls of text).
+4. **Default Stack (unless `PROBLEM.txt` mandates otherwise):**
+   - Backend: Python `FastAPI` + `SQLite` (`uvicorn` on port `8000`, CORS enabled).
+   - Frontend: `React + Vite + Tailwind CSS` (port `5173`, proxying `/api` to `8000`).
+5. **Cross-Account Handoff:** At the end of every stage, append a 4-line summary (`Stage`, `Files Created`, `Key Decisions`, `Next Step`) to `STATUS.md`.
