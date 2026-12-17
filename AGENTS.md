@@ -1,9 +1,8 @@
 # AGENTS.md
 
 ## Hackathon Autopilot Rules
-- Never stop at planning docs unless the current stage explicitly asks for a doc.
-- Always build runnable, tested code inside `./app` with clear setup commands in `./app/README.md`.
-- Prefer fast, zero-config local stacks by default: Python (FastAPI + SQLite) or Node/Express backend + React/Vite or Next.js frontend.
-- Never fake core logic with silent dummy data; if sample/seed data is needed for a live demo, auto-seed a real local database and label sample records clearly.
-- Keep responses concise and log a 3-line summary of what changed to `STATUS.md` at the end of every stage.
-
+- Always invoke the `$bmad-*` skill specified in the prompt and follow its `SKILL.md` workflow.
+- Planning docs belong in `./docs/`. All runnable code, dependencies, and startup scripts belong in `./app/`.
+- Default fast stack (unless `PROBLEM.txt` mandates otherwise): Python (`FastAPI` + `SQLite` with auto-seeded demo data) + `React + Vite + Tailwind`.
+- Zero silent mocks: execute real local API calls; badge any pre-seeded DB records `[Sample Data]` in the UI.
+- At the end of every stage, append a 4-line summary (`Stage`, `Files Created`, `Key Decisions`, `Next Step`) to `STATUS.md`.
