@@ -12,3 +12,6 @@
    - Backend: Python `FastAPI` + `SQLite` (`uvicorn` on port `8000`, CORS enabled).
    - Frontend: `React + Vite + Tailwind CSS` (port `5173`, proxying `/api` to `8000`).
 5. **Cross-Account Handoff:** At the end of every stage, append a 4-line summary (`Stage`, `Files Created`, `Key Decisions`, `Next Step`) to `STATUS.md`.
+6. **Judging Rubric Alignment:** If `RUBRIC.txt` is non-empty, weight every architectural decision, feature cut, and pitch claim directly against its criteria.
+7. **Offline AI Fallback:** If the app uses LLM/AI features, read `LLM_API_KEY` / `LLM_BASE_URL` from `.env` and include a deterministic local fallback (heuristics/TF-IDF/rules) so every demo flow works offline without API keys.
+

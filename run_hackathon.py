@@ -133,6 +133,13 @@ def main():
     if args.redo:
         state["completed"] = [s for s in state["completed"] if s != args.redo]
         STATE_FILE.write_text(json.dumps(state, indent=2), encoding="utf-8")
+        for sid, _, out_path, _ in build_stages():
+            if sid == args.redo:
+                target = Path(out_path)
+                if target.is_file():
+                    target.unlink()
+                elif target.is_dir():
+                    shutil.rmtree(target)
 
     # Snapshot initial inputs so git clean never deletes PROBLEM.txt or RUBRIC.txt
     subprocess.run(["git", "add", "PROBLEM.txt", "RUBRIC.txt", "PIPELINE_STATE.json"], check=False)
@@ -176,3 +183,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

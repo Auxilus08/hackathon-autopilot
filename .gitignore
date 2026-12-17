@@ -1,10 +1,11 @@
-__pycache__/
-node_modules/
-.venv/
-venv/
+**/__pycache__/
+**/node_modules/
+**/.venv/
+**/venv/
 .env
-*.sqlite
-*.db
-.next/
-dist/
+**/*.sqlite
+**/*.db
+**/.next/
+**/dist/
+**/build/
 
